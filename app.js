@@ -1,160 +1,19 @@
-// Mantén aquí tu URL pública de Apps Script, terminada en /exec.
+// Pega aquí tu URL pública de Google Apps Script terminada en /exec.
 const API_URL = 'https://script.google.com/macros/s/AKfycbwLRvYIG4mAzU66vWsI8bXNm_ZGIRGWKAJKEoZF2KevLmf8SlBsvRyxSgOotlPDHCDbyA/exec';
 const REFRESH_MINUTES = 5;
-const $ = id => document.getElementById(id);
-let videos = [], queue = [], played = new Set();
-let lastId = null, current = null, player = null;
-let ready = false, started = false, progressTimer = null;
-let volume = Number(localStorage.getItem('obsMusicVolume') ?? 70);
-volume = Number.isFinite(volume) ? Math.max(0, Math.min(100, volume)) : 70;
-
-const say = text => { $('status').textContent = text; console.log('[OBS Music Player]', text); };
-const notice = text => { $('notice').textContent = text; $('notice').classList.remove('hidden'); };
-function shuffle(array) {
-  const result = [...array];
-  for (let i = result.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [result[i], result[j]] = [result[j], result[i]];
-  }
-  return result;
-}
-function mergeQueue() {
-  const valid = new Set(videos.map(v => v.id));
-  queue = queue.filter(id => valid.has(id));
-  played = new Set([...played].filter(id => valid.has(id)));
-  const pending = new Set(queue);
-  const additions = videos.map(v => v.id).filter(id =>
-    !pending.has(id) && !played.has(id) && id !== current?.id
-  );
-  queue = shuffle([...queue, ...additions]);
-}
-async function refresh() {
-  try {
-    const url = API_URL + (API_URL.includes('?') ? '&' : '?') + 't=' + Date.now();
-    const response = await fetch(url, { cache: 'no-store' });
-    if (!response.ok) throw Error('HTTP ' + response.status);
-    const data = await response.json();
-    if (!data.success || !Array.isArray(data.videos)) throw Error('Respuesta incorrecta');
-    videos = [...new Map(data.videos.filter(v => /^[\w-]{11}$/.test(v.id || '')).map(v => [v.id, v])).values()];
-    if (!videos.length) throw Error('Lista vacía');
-    mergeQueue();
-    say('Playlist cargada: ' + videos.length + ' canciones');
-    if (ready && started && !current) next();
-  } catch (error) {
-    say('Error consultando playlist: ' + error.message);
-    notice('Error de playlist. Consulta la consola.');
-  }
-}
-function next() {
-  if (!ready || !videos.length) return;
-  if (!queue.length) {
-    played.clear();
-    queue = shuffle(videos.map(v => v.id));
-    if (queue.length > 1 && queue[0] === lastId) {
-      const i = 1 + Math.floor(Math.random() * (queue.length - 1));
-      [queue[0], queue[i]] = [queue[i], queue[0]];
-    }
-  }
-  const id = queue.shift();
-  current = videos.find(v => v.id === id);
-  if (!current) { next(); return; }
-  lastId = id;
-  played.add(id);
-  $('title').textContent = current.title || 'Sin título';
-  $('artist').textContent = current.channel || 'YouTube';
-  $('cover').src = current.thumbnail || `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
-  $('count').textContent = played.size + ' / ' + videos.length;
-  $('bar').style.width = '0%';
-  notice('Cargando videoclip…');
-  say('Reproduciendo: ' + current.title);
-  player.loadVideoById(id);
-  player.setVolume(volume);
-  if (volume === 0) player.mute(); else player.unMute();
-}
-function applyVolume(value) {
-  volume = Math.max(0, Math.min(100, Number(value) || 0));
-  $('volume').value = String(volume);
-  $('volume-value').textContent = volume + '%';
-  try { localStorage.setItem('obsMusicVolume', String(volume)); } catch (_) {}
-  if (ready && player) {
-    player.setVolume(volume);
-    if (volume === 0) player.mute(); else player.unMute();
-  }
-}
-function loadYT() {
-  window.onYouTubeIframeAPIReady = () => {
-    say('API de YouTube cargada');
-    player = new YT.Player('yt', {
-      width: '440', height: '248',
-      playerVars: {
-        playsinline: 1,
-        controls: 0,
-        autoplay: 0,
-        rel: 0,
-        fs: 0,
-        disablekb: 1,
-        iv_load_policy: 3
-      },
-      events: {
-        onReady: event => {
-          ready = true;
-          say('Reproductor preparado');
-          event.target.setVolume(volume);
-          if (volume === 0) event.target.mute();
-          $('start').disabled = false;
-          notice('Pulsa Iniciar música para comenzar');
-        },
-        onStateChange: event => {
-          if (event.data === YT.PlayerState.PLAYING) {
-            $('notice').classList.add('hidden');
-            say('Reproduciendo');
-          }
-          if (event.data === YT.PlayerState.ENDED) next();
-        },
-        onError: event => {
-          say('Error YouTube ' + event.data + '; saltando vídeo');
-          setTimeout(next, 1500);
-        },
-        onAutoplayBlocked: () => {
-          say('Autoplay con sonido bloqueado: pulsa Iniciar música');
-          notice('Pulsa Iniciar música');
-        }
-      }
-    });
-  };
-  const script = document.createElement('script');
-  script.src = 'https://www.youtube.com/iframe_api';
-  script.onerror = () => say('No se pudo cargar la API de YouTube');
-  document.head.appendChild(script);
-  setTimeout(() => {
-    if (!ready) say('El reproductor no ha confirmado onReady; revisa consola');
-  }, 15000);
-}
-$('start').disabled = true;
-$('start').addEventListener('click', () => {
-  if (!ready) return;
-  started = true;
-  if (!current) next(); else player.playVideo();
-});
-$('skip').addEventListener('click', () => {
-  if (ready) { started = true; next(); }
-});
-$('volume').addEventListener('input', event => applyVolume(event.target.value));
-applyVolume(volume);
-
-if (API_URL === 'PEGA_AQUI_TU_URL_EXEC') {
-  notice('Configura API_URL en app.js');
-  say('Falta URL /exec');
-} else {
-  refresh();
-  loadYT();
-  setInterval(refresh, REFRESH_MINUTES * 60000);
-  progressTimer = setInterval(() => {
-    if (!ready || !current) return;
-    try {
-      const duration = player.getDuration();
-      const time = player.getCurrentTime();
-      if (duration > 0) $('bar').style.width = Math.min(100, time / duration * 100) + '%';
-    } catch (_) {}
-  }, 500);
-}
+let player, ready=false, songs=[], queue=[], index=-1, current=null, started=false, pendingStart=false, changing=false;
+const $=id=>document.getElementById(id);
+const fmt=t=>{t=Math.max(0,Math.floor(t||0));return `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`};
+const status=s=>$('status').textContent=s||'';
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function makeQueue(){queue=shuffle(songs);if(current&&queue.length>1&&queue[0].id===current.id){let j=queue.findIndex(s=>s.id!==current.id);[queue[0],queue[j]]=[queue[j],queue[0]]}index=-1}
+async function loadSongs(){if(!API_URL.startsWith('https://')){status('Configura API_URL en app.js');return}try{const r=await fetch(API_URL,{redirect:'follow'});if(!r.ok)throw Error('HTTP '+r.status);const data=await r.json();if(!data.success||!Array.isArray(data.videos))throw Error('Respuesta no válida');const valid=data.videos.filter(v=>v.id&&v.title);if(!valid.length)throw Error('Playlist vacía');songs=valid;if(!queue.length)makeQueue();$('count').textContent=`${Math.max(0,index+1)}/${songs.length}`;if(!started){$('title').textContent='Playlist preparada';$('artist').textContent=`${songs.length} canciones · pulsa ▶`;}status('');if(pendingStart&&ready){pendingStart=false;nextSong()}}catch(e){status('No se pudo cargar la playlist: '+e.message);console.error(e)}}
+function nextSong(){if(!ready||!songs.length){pendingStart=true;return}if(index+1>=queue.length)makeQueue();index++;current=queue[index];started=true;changing=true;$('title').textContent=current.title;$('artist').textContent=current.channel||'YouTube';$('count').textContent=`${index+1}/${queue.length}`;$('seek').value=0;$('elapsed').textContent='0:00';$('duration').textContent='0:00';$('videoFallback').style.display='none';player.loadVideoById(current.id);status('');$('play').textContent='⏸'}
+function onYouTubeIframeAPIReady(){player=new YT.Player('youtube',{width:158,height:89,playerVars:{autoplay:0,controls:0,disablekb:1,playsinline:1,rel:0,iv_load_policy:3,origin:location.origin},events:{onReady:()=>{ready=true;const saved=Number(localStorage.getItem('obsMiniVolume'));const v=Number.isFinite(saved)&&localStorage.getItem('obsMiniVolume')!==null?saved:70;$('volume').value=v;player.setVolume(v);if(pendingStart&&songs.length){pendingStart=false;nextSong()}},onStateChange:e=>{if(e.data===YT.PlayerState.ENDED){nextSong()}else if(e.data===YT.PlayerState.PLAYING){changing=false;$('play').textContent='⏸';status('')}else if(e.data===YT.PlayerState.PAUSED){$('play').textContent='▶'}},onError:e=>{console.warn('YouTube error',e.data,current);status('Vídeo no disponible (YouTube '+e.data+'). Saltando…');setTimeout(()=>{if(songs.length>1)nextSong()},1800)}}})}
+$('play').addEventListener('click',()=>{if(!started){pendingStart=true;if(ready&&songs.length){pendingStart=false;nextSong()}else status('Cargando reproductor…');return}if(!ready)return;const s=player.getPlayerState();if(s===YT.PlayerState.PLAYING){player.pauseVideo()}else{player.playVideo();$('play').textContent='⏸'}});
+$('next').addEventListener('click',()=>nextSong());
+$('volume').addEventListener('input',e=>{const v=+e.target.value;localStorage.setItem('obsMiniVolume',String(v));if(ready){player.setVolume(v);if(v>0&&player.isMuted())player.unMute()}$('mute').textContent=v?'🔊':'🔇'});
+$('mute').addEventListener('click',()=>{if(!ready)return;if(player.isMuted()){player.unMute();$('mute').textContent='🔊'}else{player.mute();$('mute').textContent='🔇'}});
+$('seek').addEventListener('change',e=>{if(ready&&started){const d=player.getDuration();if(d>0)player.seekTo(d*(+e.target.value/1000),true)}});
+setInterval(()=>{if(!ready||!started)return;const d=player.getDuration()||0,t=player.getCurrentTime()||0;$('elapsed').textContent=fmt(t);$('duration').textContent=fmt(d);if(d&&document.activeElement!==$('seek'))$('seek').value=Math.round(1000*t/d)},500);
+loadSongs();setInterval(loadSongs,REFRESH_MINUTES*60*1000);
