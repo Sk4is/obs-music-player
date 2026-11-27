@@ -41,26 +41,7 @@ input[type=range]::-moz-range-thumb{width:10px;height:10px;border-radius:50%;bac
 .shade{background:linear-gradient(90deg,#090c10b0 0%,#090c1090 45%,#080b0f70 100%)}
 @media(prefers-reduced-motion:reduce){.colorwash,.ambient{animation:none}}
 
-/* v8: efecto perceptible basado en la miniatura, sin depender de CORS */
-.player{background:#22232b}
-.ambient{inset:-24px;filter:blur(21px) saturate(2.4) brightness(1.15);
-  background-size:160% 160%;background-position:45% 40%;
-  animation:ambientImageMove 24s ease-in-out infinite alternate,
-            ambientHue 36s ease-in-out infinite alternate;
-  transition:opacity 2.8s ease;opacity:0}
-.colorwash{background:
- radial-gradient(ellipse at 20% 25%,rgba(var(--r),var(--g),var(--b),.70),transparent 70%),
- radial-gradient(ellipse at 85% 80%,rgba(var(--b),var(--r),var(--g),.72),transparent 75%);
- background-size:160% 160%;opacity:.42;
- mix-blend-mode:screen;animation:ambientDrift 22s ease-in-out infinite alternate}
-.shade{background:linear-gradient(90deg,rgba(4,7,12,.53),rgba(4,7,12,.45) 55%,rgba(4,7,12,.48))}
-@keyframes ambientImageMove{
-  0%{background-position:15% 20%;transform:scale(1.18) translate(-3%,0)}
-  50%{background-position:75% 70%;transform:scale(1.30) translate(2%,1%)}
-  100%{background-position:35% 95%;transform:scale(1.22) translate(-1%,-2%)}
-}
-@keyframes ambientHue{
-  0%{filter:blur(21px) saturate(2.4) brightness(1.1) hue-rotate(-12deg)}
-  50%{filter:blur(23px) saturate(2.7) brightness(1.18) hue-rotate(12deg)}
-  100%{filter:blur(21px) saturate(2.5) brightness(1.12) hue-rotate(28deg)}
-}
+/* Modo rápido: fondo fijo, sin filtros ni animaciones costosas */
+.ambient,.colorwash{display:none!important;animation:none!important;filter:none!important}
+.player{background:#1d2026!important}
+.shade{background:linear-gradient(115deg,#14171b,#252931)!important}
