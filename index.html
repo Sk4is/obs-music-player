@@ -1,3 +1,43 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OBS Music Player · Ambient</title><link rel="stylesheet" href="style.css?v=4"></head>
-<body><main class="player" id="playerShell"><div class="ambient" id="ambient"></div><div class="tint"></div><div class="content"><div class="video-window"><div id="youtube"></div><div class="video-shade"></div><div class="placeholder" id="placeholder">♫</div></div><div class="right"><div class="marquee" id="marquee"><div class="marquee-track" id="marqueeTrack"><span id="title">Preparando playlist…</span></div></div><div class="artist" id="artist">OBS Music Player</div><div class="timeline"><span id="elapsed">0:00</span><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Posición de la canción"><span id="duration">0:00</span></div><div class="controls"><button id="play" title="Reproducir / pausar" aria-label="Reproducir o pausar">▶</button><button id="next" title="Siguiente" aria-label="Siguiente canción">⏭</button><button id="mute" title="Silenciar" aria-label="Silenciar">◖))</button><input type="range" id="volume" min="0" max="100" value="70" aria-label="Volumen"><span id="count">0/0</span></div></div></div><div id="status" role="status"></div></main><script src="https://www.youtube.com/iframe_api"></script><script src="app.js?v=4"></script></body></html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OBS Music Player · Ambient v5</title>
+<link rel="stylesheet" href="style.css?v=5">
+</head>
+<body>
+<main class="player" id="shell">
+  <div class="ambient ambient-a" id="ambientA"></div>
+  <div class="ambient ambient-b" id="ambientB"></div>
+  <div class="colorwash"></div>
+  <div class="shade"></div>
+  <section class="content">
+    <div class="video-window">
+      <div id="youtube"></div>
+      <div id="placeholder">♫</div>
+    </div>
+    <div class="right">
+      <div class="marquee" id="marquee"><div class="marquee-inner" id="marqueeInner">
+        <span class="title-text" id="title">Cargando playlist…</span>
+      </div></div>
+      <div class="artist" id="artist">OBS Music Player</div>
+      <div class="timeline">
+        <span id="elapsed">0:00</span>
+        <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Progreso">
+        <span id="duration">0:00</span>
+      </div>
+      <div class="controls">
+        <button id="play" aria-label="Reproducir o pausar" title="Reproducir o pausar"></button>
+        <button id="next" aria-label="Siguiente canción" title="Siguiente canción"></button>
+        <button id="mute" aria-label="Silenciar" title="Silenciar"></button>
+        <input id="volume" type="range" min="0" max="100" value="70" aria-label="Volumen">
+        <span id="count">0/0</span>
+      </div>
+    </div>
+  </section>
+  <div id="status" role="status"></div>
+</main>
+<script src="https://www.youtube.com/iframe_api"></script>
+<script src="app.js?v=5"></script>
+</body>
+</html>
