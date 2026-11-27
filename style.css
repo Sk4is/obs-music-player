@@ -45,3 +45,16 @@ input[type=range]::-moz-range-thumb{width:10px;height:10px;border-radius:50%;bac
 .ambient,.colorwash{display:none!important;animation:none!important;filter:none!important}
 .player{background:#1d2026!important}
 .shade{background:linear-gradient(115deg,#14171b,#252931)!important}
+
+/* v10: glass sutil; el vídeo permanece completamente opaco */
+html,body{background:transparent!important}
+.player{
+ background:rgba(28,31,39,.91)!important;
+ border:1px solid rgba(255,255,255,.19)!important;
+ box-shadow:0 5px 18px rgba(0,0,0,.22)!important;
+ -webkit-backdrop-filter:blur(9px);
+ backdrop-filter:blur(9px);
+}
+.shade{background:linear-gradient(115deg,rgba(18,21,27,.16),rgba(36,40,50,.12))!important;pointer-events:none}
+.video-window{background:#08090b!important;isolation:isolate;opacity:1!important}
+#youtube,.video-window iframe,#placeholder{opacity:1!important}
