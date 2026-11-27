@@ -1,3 +1,34 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><title>OBS Music Player</title><link rel="stylesheet" href="style.css"></head>
-<body><main class="player"><section class="video"><div id="yt"></div><div id="notice">Preparando reproductor…</div></section><section class="info"><img id="cover" alt="Miniatura"><div class="details"><strong id="title">OBS Music Player</strong><small id="artist">Esperando playlist…</small></div><span id="count">0 / 0</span></section><div class="progress"><div id="bar"></div></div><div class="controls"><button id="start">▶ Iniciar música</button><button id="skip">⏭ Siguiente</button><span id="status" role="status"></span></div></main><script src="app.js"></script></body></html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>OBS Music Player</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="player">
+    <section class="video">
+      <div id="yt"></div>
+      <div id="notice">Preparando reproductor…</div>
+    </section>
+    <section class="info">
+      <img id="cover" alt="Miniatura de la canción">
+      <div class="details">
+        <strong id="title">OBS Music Player</strong>
+        <small id="artist">Esperando playlist…</small>
+      </div>
+      <span id="count">0 / 0</span>
+    </section>
+    <div class="progress"><div id="bar"></div></div>
+    <div class="controls">
+      <button id="start" type="button">▶ Iniciar música</button>
+      <button id="skip" type="button">⏭ Siguiente</button>
+      <label class="volume" for="volume"><span aria-hidden="true">🔊</span><input id="volume" type="range" min="0" max="100" step="1" value="70" aria-label="Volumen"><output id="volume-value" for="volume">70%</output></label>
+      <span id="status" role="status"></span>
+    </div>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
