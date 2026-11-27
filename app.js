@@ -1,5 +1,5 @@
 // Mantén aquí tu URL pública de Apps Script, terminada en /exec.
-const API_URL = 'PEGA_AQUI_TU_URL_EXEC';
+const API_URL = 'https://script.google.com/macros/s/AKfycbwLRvYIG4mAzU66vWsI8bXNm_ZGIRGWKAJKEoZF2KevLmf8SlBsvRyxSgOotlPDHCDbyA/exec';
 const REFRESH_MINUTES = 5;
 const $ = id => document.getElementById(id);
 let videos = [], queue = [], played = new Set();
