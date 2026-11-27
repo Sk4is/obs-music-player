@@ -46,8 +46,9 @@ setInterval(animateAmbient,180);
 function updateAmbient(video){
  const url=`https://i.ytimg.com/vi/${encodeURIComponent(video.id)}/hqdefault.jpg`;
  const target=$(ambientLayer?'ambientA':'ambientB');
+ console.log('[Ambient] Nueva miniatura:',video.id);
  target.style.backgroundImage=`url("${url}")`;
- requestAnimationFrame(()=>{target.style.opacity='.85';$(ambientLayer?'ambientB':'ambientA').style.opacity='0'});
+ requestAnimationFrame(()=>{target.style.opacity='1';$(ambientLayer?'ambientB':'ambientA').style.opacity='0'});
  ambientLayer=1-ambientLayer;
  paletteFromImage(url,++paletteRequest);
 }
