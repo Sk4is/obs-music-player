@@ -27,6 +27,22 @@ function setTitle(s){
  }));
 }
 let ambientLayer=0, paletteRequest=0;
+let ambientColors=[[70,95,115],[100,70,120],[65,95,95]];
+let ambientPhase=0;
+const mix=(a,b,t)=>a.map((v,i)=>Math.round(v*(1-t)+b[i]*t));
+function animateAmbient(){
+  // Evolución ambiental lenta: no analiza fotogramas del iframe de YouTube.
+  const now=performance.now()/1000;
+  const cycle=27;
+  const position=(now/cycle)%ambientColors.length;
+  const index=Math.floor(position);
+  const fraction=(1-Math.cos((position-index)*Math.PI))/2;
+  const color=mix(ambientColors[index],ambientColors[(index+1)%ambientColors.length],fraction);
+  const root=document.documentElement;
+  root.style.setProperty('--r',color[0]);root.style.setProperty('--g',color[1]);root.style.setProperty('--b',color[2]);
+  root.style.setProperty('--accent',`rgb(${color.map(v=>Math.min(245,Math.round(v*.65+115))).join(',')})`);
+}
+setInterval(animateAmbient,180);
 function updateAmbient(video){
  const url=`https://i.ytimg.com/vi/${encodeURIComponent(video.id)}/hqdefault.jpg`;
  const target=$(ambientLayer?'ambientA':'ambientB');
@@ -43,24 +59,23 @@ function paletteFromImage(url,serial){
    const c=document.createElement('canvas');c.width=48;c.height=48;
    const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0,48,48);
    const data=ctx.getImageData(0,0,48,48).data;
-   let candidates=[];
+   const bins=new Map();
    for(let i=0;i<data.length;i+=16){
-    const r=data[i],g=data[i+1],b=data[i+2];
-    const hi=Math.max(r,g,b),lo=Math.min(r,g,b),sat=hi-lo;
-    if(hi<32||hi>245||sat<18)continue;
-    candidates.push({r,g,b,score:sat*(0.5+hi/510)});
+     const r=data[i],g=data[i+1],b=data[i+2];
+     const high=Math.max(r,g,b),low=Math.min(r,g,b);
+     if(high<30||high>247||high-low<20)continue;
+     const key=[r,g,b].map(x=>Math.min(3,Math.floor(x/64))).join('');
+     const entry=bins.get(key)||{sum:[0,0,0],weight:0};
+     const weight=1+(high-low)/110;
+     entry.sum[0]+=r*weight;entry.sum[1]+=g*weight;entry.sum[2]+=b*weight;entry.weight+=weight;
+     bins.set(key,entry);
    }
-   candidates.sort((a,b)=>b.score-a.score);
-   const subset=candidates.slice(0,Math.max(1,Math.floor(candidates.length*.4)));
-   let r=0,g=0,b=0;
-   for(const x of subset){r+=x.r;g+=x.g;b+=x.b}
-   if(!subset.length)throw Error('Sin colores representativos');
-   const n=subset.length;
-   const rgb=[r/n,g/n,b/n].map(v=>Math.round(Math.max(30,Math.min(185,v*.75))));
-   document.documentElement.style.setProperty('--r',rgb[0]);
-   document.documentElement.style.setProperty('--g',rgb[1]);
-   document.documentElement.style.setProperty('--b',rgb[2]);
-   document.documentElement.style.setProperty('--accent',`rgb(${rgb.map(v=>Math.min(235,v+65)).join(',')})`);
+   const ranked=[...bins.values()].sort((a,b)=>b.weight-a.weight).slice(0,4);
+   if(!ranked.length)throw Error('Sin colores');
+   const colors=ranked.map(e=>e.sum.map(v=>Math.round(Math.max(35,Math.min(190,v/e.weight*.8)))));
+   while(colors.length<3)colors.push(colors[0].map((v,i)=>Math.max(25,Math.min(190,v+(i===colors.length?35:-15)))));
+   ambientColors=colors;
+   console.log('[Ambient] Paleta actualizada:',colors);
   }catch(e){console.debug('Color ambiental: se mantiene el fondo difuminado',e)}
  };
  img.onerror=()=>console.debug('Miniatura no accesible para análisis de color');
